@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Записи{% endblock %}
+{% block content %}
+<h1>Записи на приём <span class="muted">— всего {{ total }}</span></h1>
+<form method="get" action="/appointments" class="filters">
+  <label>Статус
+    <select name="status">
+      <option value="" {% if not status %}selected{% endif %}>любой</option>
+      <option value="booked" {% if status == 'booked' %}selected{% endif %}>забронирована</option>
+      <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>отменена</option>
+    </select>
+  </label>
+  <label>Специалист
+    <select name="specialist_id">
+      <option value="0">любой</option>
+      {% for sp in specialists %}
+      <option value="{{ sp.id }}" {% if sp.id == specialist_id %}selected{% endif %}>{{ sp.full_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>С даты <input type="date" name="date_from" value="{{ date_from }}"></label>
+  <label>По дату <input type="date" name="date_to" value="{{ date_to }}"></label>
+  <button>Показать</button>
+</form>
+<table>
+<thead><tr><th>№</th><th>Пациент</th><th>Специалист</th><th>Услуга</th>
+<th>Начало</th><th>Статус</th></tr></thead>
+<tbody>
+{% for r in rows %}
+<tr>
+  <td><a href="/appointments/{{ r.id }}">{{ r.id }}</a></td>
+  <td>{{ r.patient_name }}</td>
+  <td>{{ r.specialist }}<br><span class="muted">{{ r.specialization }}</span></td>
+  <td>{{ r.service }}</td>
+  <td>{{ r.starts_at.strftime('%d.%m.%Y %H:%M') }}</td>
+  <td><span class="badge {{ r.status }}">{{ 'забронирована' if r.status == 'booked' else 'отменена' }}</span></td>
+</tr>
+{% else %}
+<tr><td colspan="6" class="muted">Ничего не найдено</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% if pages > 1 %}
+<div class="pager">
+  {% if page > 1 %}<a href="?status={{ status }}&specialist_id={{ specialist_id }}&date_from={{ date_from }}&date_to={{ date_to }}&page={{ page - 1 }}&size={{ size }}">←</a>{% endif %}
+  <span>Страница {{ page }} из {{ pages }}</span>
+  {% if page < pages %}<a href="?status={{ status }}&specialist_id={{ specialist_id }}&date_from={{ date_from }}&date_to={{ date_to }}&page={{ page + 1 }}&size={{ size }}">→</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

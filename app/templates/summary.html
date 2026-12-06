@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Сводка{% endblock %}
+{% block content %}
+<h1>Сводка за период</h1>
+<form method="get" action="/summary" class="filters">
+  <label>С даты <input type="date" name="date_from" value="{{ date_from }}"></label>
+  <label>По дату <input type="date" name="date_to" value="{{ date_to }}"></label>
+  <button>Показать</button>
+</form>
+<div class="cards">
+  <div class="card"><div class="num">{{ data.total }}</div><div>записей за период</div></div>
+  <div class="card"><div class="num">{{ data.cancelled }}</div><div>отменено</div></div>
+  <div class="card"><div class="num">{{ '%.1f'|format(data.share) }} %</div><div>доля отменённых</div></div>
+</div>
+<h2>Загрузка специалистов</h2>
+<table>
+<thead><tr><th>Специалист</th><th>Специализация</th><th>Слотов</th>
+<th>Забронировано</th><th>Отменено</th><th>Загрузка</th></tr></thead>
+<tbody>
+{% for r in data.specialists %}
+<tr>
+  <td>{{ r.full_name }}</td><td>{{ r.specialization }}</td><td>{{ r.slots_total }}</td>
+  <td>{{ r.booked }}</td><td>{{ r.cancelled }}</td>
+  <td>{{ '%.1f'|format((100.0 * r.booked / r.slots_total) if r.slots_total else 0) }} %</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+<h2>Популярные услуги</h2>
+<table>
+<thead><tr><th>Услуга</th><th>Записей</th></tr></thead>
+<tbody>
+{% for r in data.services %}<tr><td>{{ r.name }}</td><td>{{ r.appointments }}</td></tr>{% endfor %}
+</tbody>
+</table>
+{% endblock %}

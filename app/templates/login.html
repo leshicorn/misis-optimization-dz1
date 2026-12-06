@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Вход в сервис</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" action="/login" class="card narrow">
+  <label>Логин <input name="login" value="registrar" required></label>
+  <label>Пароль <input name="password" type="password" value="portal" required></label>
+  <button>Войти</button>
+</form>
+<p class="muted">Учётные записи для проверки: <code>registrar</code>, <code>doctor</code>,
+<code>admin</code>; пароль <code>portal</code>.</p>
+{% endblock %}

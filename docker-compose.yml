@@ -1,0 +1,49 @@
+name: aleksei_romanenkov
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: portal
+      POSTGRES_PASSWORD: portal
+      POSTGRES_DB: aleksei_romanenkov_dz1
+    command: >
+      postgres
+      -c shared_buffers=256MB
+      -c work_mem=16MB
+      -c max_connections=100
+      -c shared_preload_libraries=pg_stat_statements
+      -c pg_stat_statements.track=all
+      -c pg_stat_statements.max=5000
+    ports:
+      - "31000:5432"
+    volumes:
+      - dz1-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portal -d aleksei_romanenkov_dz1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+asyncpg://portal:portal@db:5432/aleksei_romanenkov_dz1
+      SEED_DSN: postgresql://portal:portal@db:5432/aleksei_romanenkov_dz1
+      DB_SCHEMA: aleksei_romanenkov
+      SECRET_KEY: change-me-in-production
+      PORT_API: "30000"
+    ports:
+      - "30000:8000"
+    volumes:
+      - ./app:/srv/app
+      - ./db:/srv/db
+      - ./tools:/srv/tools
+      - ./tests:/srv/tests
+      - ./pytest.ini:/srv/pytest.ini
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dz1-data:

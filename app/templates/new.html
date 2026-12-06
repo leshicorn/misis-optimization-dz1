@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Новая запись{% endblock %}
+{% block content %}
+<h1>Новая запись</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="get" action="/appointments/new" class="filters">
+  <label>Услуга
+    <select name="service_id">
+      <option value="0">выберите услугу</option>
+      {% for s in services %}
+      <option value="{{ s.id }}" {% if s.id == service_id %}selected{% endif %}>{{ s.name }} — {{ s.duration_min }} мин</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>С даты <input type="date" name="date_from" value="{{ date_from }}"></label>
+  <label>По дату <input type="date" name="date_to" value="{{ date_to }}"></label>
+  <button>Найти свободные слоты</button>
+</form>
+{% if service %}
+<h2>Свободные слоты: {{ service.name }}</h2>
+<table>
+<thead><tr><th>Когда</th><th>Специалист</th><th>Кабинет</th><th>Пациент</th><th></th></tr></thead>
+<tbody>
+{% for r in rows %}
+<tr>
+  <td>{{ r.starts_at.strftime('%d.%m.%Y %H:%M') }}</td>
+  <td>{{ r.full_name }}<br><span class="muted">{{ r.specialization }}</span></td>
+  <td>{{ r.room }}</td>
+  <td colspan="2">
+    <form method="post" action="/appointments" class="inline">
+      <input type="hidden" name="slot_id" value="{{ r.id }}">
+      <input type="hidden" name="service_id" value="{{ service.id }}">
+      <input name="patient_name" placeholder="Фамилия пациента" required>
+      <button>Записать</button>
+    </form>
+  </td>
+</tr>
+{% else %}
+<tr><td colspan="5" class="muted">Свободных слотов в этом периоде нет</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endif %}
+{% endblock %}

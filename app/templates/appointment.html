@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Запись №{{ item.id }}{% endblock %}
+{% block content %}
+<h1>Запись №{{ item.id }}</h1>
+{% if request.query_params.get('error') %}<p class="error">{{ request.query_params.get('error') }}</p>{% endif %}
+<div class="card">
+  <dl>
+    <dt>Пациент</dt><dd>{{ item.patient_name }}</dd>
+    <dt>Статус</dt><dd><span class="badge {{ item.status }}">{{ 'забронирована' if item.status == 'booked' else 'отменена' }}</span></dd>
+    <dt>Специалист</dt><dd>{{ item.specialist }} — {{ item.specialization }}, каб. {{ item.room }}</dd>
+    <dt>Услуга</dt><dd>{{ item.service }} ({{ item.service_duration }} мин), {{ '%.2f'|format(item.price) }} ₽</dd>
+    <dt>Начало</dt><dd>{{ item.starts_at.strftime('%d.%m.%Y %H:%M') }}</dd>
+    <dt>Создана</dt><dd>{{ item.created_at.strftime('%d.%m.%Y %H:%M') }}</dd>
+    {% if item.cancelled_at %}<dt>Отменена</dt><dd>{{ item.cancelled_at.strftime('%d.%m.%Y %H:%M') }}</dd>{% endif %}
+  </dl>
+  {% if item.status == 'booked' %}
+  <form method="post" action="/appointments/{{ item.id }}/cancel">
+    <button class="danger">Отменить запись</button>
+  </form>
+  {% endif %}
+</div>
+<h2>Другие записи специалиста в этот день</h2>
+<table>
+<thead><tr><th>№</th><th>Пациент</th><th>Услуга</th><th>Начало</th><th>Статус</th></tr></thead>
+<tbody>
+{% for r in related %}
+<tr><td><a href="/appointments/{{ r.id }}">{{ r.id }}</a></td><td>{{ r.patient_name }}</td>
+<td>{{ r.service }}</td><td>{{ r.starts_at.strftime('%H:%M') }}</td>
+<td><span class="badge {{ r.status }}">{{ 'забронирована' if r.status == 'booked' else 'отменена' }}</span></td></tr>
+{% else %}<tr><td colspan="5" class="muted">Других записей нет</td></tr>{% endfor %}
+</tbody>
+</table>
+{% endblock %}
